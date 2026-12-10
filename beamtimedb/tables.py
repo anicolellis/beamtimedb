@@ -49,10 +49,15 @@ esaf_type = Table('esaf_type', metadata,
 esaf_status = Table('esaf_status', metadata,
                     Column('id', Integer, primary_key=True),
                     Column('name', String(64)))                       
-
+"""
 folder_status = Table('folder_status', metadata,
                     Column('id', Integer, primary_key=True),
-                    Column('name', String(64)))                       
+                    Column('name', String(64)))  
+"""                   
+
+process_status = Table('process_status', metadata,
+                    Column('id', Integer, primary_key=True),
+                    Column('name', String(64)))  
 
 insts = Table('institution', metadata,
                 Column('id', Integer, primary_key=True),
@@ -76,17 +81,18 @@ runs = Table('run', metadata,
                 Column('id', Integer, primary_key=True),
                 Column('name', String(64)))                       
 
-beamlines = Table('beamline', metadata,
+beamlines = Table('apsbss_beamline', metadata,
                 Column('id', Integer, primary_key=True),
                 Column('name', String(64)))                       
 
 technique = Table('technique', metadata,
                     Column('id', Integer, primary_key=True),
                     Column('name', String(512)),
-                    Column('user_name', String(64)),
+                    Column('user_name', String(32)),
                     Column('base_dir', String(512)),                      
                     Column('pvlog_template', Text),
-                    PointerCol('beamline'),
+                    PointerCol('beamline', 'apsbss_beamline'),
+                    Column('station', String(255))
                     )
 
 acknow = Table('acknowledgment', metadata,
@@ -103,7 +109,8 @@ users = Table('person', metadata,
                 StrCol('email'),
                 Column('orcid', String(64)),
                 PointerCol('affiliation', other='institution'),
-                PointerCol('user_level')  )
+                PointerCol('user_level'),
+                Column('is_staff', Boolean, default=False)  )
 
 
 proposals = Table('proposal', metadata,
@@ -122,21 +129,22 @@ proposals = Table('proposal', metadata,
                     StrCol('beamlines'),
                     StrCol('pdf_file'))
 
+"""
 pvlog_template = Table('pvlog_template', metadata,
                     Column('id', Integer, primary_key=True),
                     PointerCol('beamline'),
                     StrCol('name'),
                     StrCol('value'))
+"""
 
 queue = Table('queue', metadata,
                     Column('id', Integer, primary_key=True),
-                    Column('experiment_number', Integer),
-                    Column('proposal_number', Integer),
-                    StrCol('title'),
-                    StrCol('acknowledgements'),
+                    Column('experiment_id', Integer),
+                    StrCol('acknowledgments'),
                     StrCol('data_path'),
                     StrCol('pvlog_path'),
-                    Column('doi', Integer))
+                    Column('create_doi', Boolean),
+                    Column('draft_doi', Boolean, default=False))
 
 experiments = Table('experiment', metadata,
                     Column('id', Integer, primary_key=True),
@@ -144,25 +152,24 @@ experiments = Table('experiment', metadata,
                     PointerCol('run'),
                     PointerCol('esaf_type'),
                     PointerCol('esaf_status'),
-                    PointerCol('folder_status'),
-                    PointerCol('technique'),
-                    PointerCol('beamline'),
+                    PointerCol('beamline', other='apsbss_beamline'),
                     PointerCol('proposal'),
                     PointerCol('spokesperson', other='person'),
                     PointerCol('beamline_contact', other='person'),
+                    PointerCol('old_process_status', other='process_status'),
+                    PointerCol('process_status'),
                     StrCol('title'),
                     StrCol('description'),
                     Column('start_date', DateTime),
                     Column('end_date', DateTime),
-                    Column('folder_create_time', DateTime),
-                    StrCol('user_folder'),
-                    StrCol('data_doi'),
+                    StrCol('folder'),
+                    StrCol('sees_doi'),
                     StrCol('esaf_pdf_file'),
                     StrCol('proposal_pdf_file'),
-                    Column('needs_doi', Boolean, default=True),
-                    Column('needs_folder', Boolean, default=True),
-                    Column('needs_pvlog', Boolean, default=True),
                     StrCol('pvlog_file'),
+                    StrCol('aps_doi'),
+                    IntCol('pvlog_pid'),
+                    IntCol('pvlog_status_id'),
                     IntCol('etr_number'),
                     )
 
@@ -171,10 +178,11 @@ expt_user = Table('experiment_person', metadata,
                     PointerCol('experiment'),
                     PointerCol('person'),
                     PointerCol('user_type'))
-
+"""
 expt_staff = Table('experiment_staff', metadata,
                     PointerCol('experiment'),
                     PointerCol('person'))
+"""
 
 expt_tech = Table('experiment_technique', metadata,
                     PointerCol('experiment'),

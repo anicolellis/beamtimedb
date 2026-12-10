@@ -26,7 +26,7 @@ tables = (
     (T.user_level,     "/user-levels",      "static"),
     (T.esaf_type,      "/esaf-types",       "static"),
     (T.esaf_status,    "/esaf-statuses",    "static"),
-    (T.folder_status,  "/folder-statuses",  "static"),
+    (T.process_status, "/process-statuses", "static"),
     (T.runs,           "/runs",             "experiments"),
     (T.beamlines,      "/beamlines",        "static"),
     (T.insts,          "/institutions",     "people"),
@@ -34,11 +34,8 @@ tables = (
     (T.funding,        "/funding",          "experiments"),
     (T.acknow,         "/acknowledgments",  "experiments"),
     (T.technique,      "/techniques",       "experiments"),
-    (T.pvlog_template, "/pvlog-templates",  "experiments"),
     (T.proposals,      "/proposals",        "experiments"),
     (T.experiments,    "/experiments",      "experiments"),
-    (T.queue,          "/queue",            "queue"),
-    (T.messages,       "/messages",         "messages"),
 )
 
 # Creates generic endpoints for all tables specified above.
